@@ -9,6 +9,7 @@ import SwiftUI
 struct PickerMenuView: View {
     var store: ColorStore
 
+    @AppStorage("colorFormat") private var format: ColorFormat = .default
     @State private var eyedropper = Eyedropper()
     @State private var hostWindow: NSWindow?
     @State private var copiedHex: String?
@@ -22,7 +23,26 @@ struct PickerMenuView: View {
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.large)
-            .padding(12)
+            .padding(.horizontal, 12)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+
+            HStack {
+                Text("Format")
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Picker("Format", selection: $format) {
+                    ForEach(ColorFormat.allCases) { format in
+                        Text(format.displayName).tag(format)
+                    }
+                }
+                .labelsHidden()
+                .controlSize(.small)
+                .fixedSize()
+            }
+            .font(.callout)
+            .padding(.horizontal, 12)
+            .padding(.bottom, 10)
 
             Divider()
 
@@ -46,7 +66,7 @@ struct PickerMenuView: View {
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
         }
-        .frame(width: 260)
+        .frame(width: 320)
         .background(WindowAccessor(window: $hostWindow))
     }
 
@@ -60,11 +80,12 @@ struct PickerMenuView: View {
                 .padding(.bottom, 4)
 
             ForEach(store.colors) { color in
-                ColorRow(color: color, isCopied: copiedHex == color.hex) {
+                let text = color.formatted(format)
+                ColorRow(color: color, text: text, isCopied: copiedHex == color.hex) {
                     copy(color)
                 }
                 .contextMenu {
-                    Button("Copy \(color.hex)") { copy(color) }
+                    Button("Copy \(text)") { copy(color) }
                     Divider()
                     Button("Remove", role: .destructive) { store.remove(color) }
                 }
@@ -95,12 +116,12 @@ struct PickerMenuView: View {
         hostWindow?.close()
         eyedropper.pick { color in
             guard let color, let picked = store.add(color) else { return }
-            Clipboard.copy(picked.hex)
+            Clipboard.copy(picked.formatted(format))
         }
     }
 
     private func copy(_ color: PickedColor) {
-        Clipboard.copy(color.hex)
+        Clipboard.copy(color.formatted(format))
         copiedHex = color.hex
         copiedResetTask?.cancel()
         copiedResetTask = Task {
@@ -111,9 +132,10 @@ struct PickerMenuView: View {
     }
 }
 
-/// One swatch + hex row. Click copies the hex to the clipboard.
+/// One swatch + value row. Click copies the value to the clipboard.
 private struct ColorRow: View {
     let color: PickedColor
+    let text: String
     let isCopied: Bool
     let action: () -> Void
 
@@ -130,15 +152,17 @@ private struct ColorRow: View {
                     )
                     .frame(width: 22, height: 22)
 
-                Text(color.hex)
-                    .font(.body.monospaced())
+                Text(text)
+                    .font(.callout.monospaced())
+                    .lineLimit(1)
 
-                Spacer()
+                Spacer(minLength: 8)
 
                 if isCopied {
                     Label("Copied", systemImage: "checkmark")
                         .font(.caption)
                         .foregroundStyle(.green)
+                        .fixedSize()
                         .transition(.opacity)
                 } else if isHovered {
                     Image(systemName: "doc.on.doc")
@@ -157,7 +181,7 @@ private struct ColorRow: View {
         .buttonStyle(.plain)
         .onHover { isHovered = $0 }
         .animation(.easeInOut(duration: 0.15), value: isCopied)
-        .accessibilityLabel("\(color.hex), copy to clipboard")
+        .accessibilityLabel("\(text), copy to clipboard")
     }
 }
 

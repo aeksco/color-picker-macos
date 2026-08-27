@@ -4,14 +4,14 @@
 
 # ColorGrab
 
-A tiny macOS menu bar color picker. Click the eyedropper in the menu bar, pick any color on screen, and get its hex code — with your last ten picks kept one click away.
+A tiny macOS menu bar color picker. Click the eyedropper in the menu bar, pick any color on screen, and get its code in the notation you want — with your last ten picks kept one click away.
 
 ## Features
 
 - **Lives in the menu bar** — no Dock icon, no windows. Click the eyedropper icon to open the panel.
 - **Pick a Color** uses the system magnifier loupe (`NSColorSampler`), so it works over any app. Press `Esc` to cancel.
-- **Hex output** — every color is reported as sRGB `#RRGGBB`. A freshly picked color is copied to the clipboard automatically.
-- **Recent colors** — the last 10 picks, newest first, each with a swatch. Click a row to copy its hex; right-click to remove it. Re-picking an existing color moves it to the top.
+- **Your notation** — a Format dropdown in the panel switches between Hex (default), RGB, HSL, HSB, Lab, LCH, OKLab, and OKLCH. Rows and the clipboard use whichever you choose; a freshly picked color is copied automatically.
+- **Recent colors** — the last 10 picks, newest first, each with a swatch. Click a row to copy its value; right-click to remove it. Re-picking an existing color moves it to the top.
 - **Persistent** — history survives relaunches (stored in `UserDefaults`).
 
 ## Requirements
@@ -37,7 +37,7 @@ The app is ad-hoc signed ("Sign to Run Locally"), which is fine for personal use
 
 1. Click the eyedropper icon in the menu bar.
 2. Click **Pick a Color**. The panel closes and the loupe appears.
-3. Click anywhere on screen. The hex code is copied to your clipboard and added to the top of the list.
+3. Click anywhere on screen. The color (in the selected format) is copied to your clipboard and added to the top of the list.
 4. Open the panel again to see your recent colors; click any row to copy it.
 
 ## Project layout
@@ -47,6 +47,7 @@ The app is ad-hoc signed ("Sign to Run Locally"), which is fine for personal use
 | `ColorGrab/ColorGrabApp.swift` | App entry point — a `MenuBarExtra` scene (window style) |
 | `ColorGrab/PickerMenuView.swift` | The panel UI: pick button, recent-color rows, footer |
 | `ColorGrab/ColorStore.swift` | Observable color history + `UserDefaults` persistence + hex conversion |
+| `ColorGrab/ColorFormat.swift` | The format menu's options and the sRGB → HSL/HSB/Lab/LCH/OKLab/OKLCH math |
 | `ColorGrab/Eyedropper.swift` | Thin wrapper around `NSColorSampler` |
 | `ColorGrab/WindowAccessor.swift` | Grabs the panel's `NSWindow` so it can be dismissed before the loupe appears |
 | `Scripts/generate-icon.swift` | Draws the app icon with CoreGraphics and writes the full `AppIcon.appiconset` |

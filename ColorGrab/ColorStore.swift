@@ -14,6 +14,16 @@ struct PickedColor: Identifiable, Hashable {
     var id: String { hex }
     var nsColor: NSColor { NSColor(hex: hex) ?? .black }
     var color: Color { Color(nsColor: nsColor) }
+
+    var srgb: SRGBColor {
+        let c = nsColor
+        return SRGBColor(r: c.redComponent, g: c.greenComponent, b: c.blueComponent)
+    }
+
+    /// The color written in the given notation, e.g. `rgb(58, 123, 213)`.
+    func formatted(_ format: ColorFormat) -> String {
+        format.string(for: srgb)
+    }
 }
 
 /// Keeps the most recently picked colors (newest first), persisted in UserDefaults.
