@@ -2,16 +2,20 @@
 //  ColorGrabApp.swift
 //  ColorGrab
 //
-//  Created by Alexander Schwartzberg on 8/26/26.
-//
 
 import SwiftUI
 
 @main
 struct ColorGrabApp: App {
+    @State private var store = ColorStore()
+
     var body: some Scene {
-        WindowGroup {
-            ContentView()
+        MenuBarExtra {
+            PickerMenuView(store: store)
+        } label: {
+            Image(systemName: "eyedropper.halffull")
+                .accessibilityLabel("ColorGrab")
         }
+        .menuBarExtraStyle(.window)
     }
 }
