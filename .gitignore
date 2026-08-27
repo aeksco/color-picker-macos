@@ -1,0 +1,7 @@
+# make release output
+/build/
+/ColorGrab.app
+
+# Xcode
+xcuserdata/
+.DS_Store
